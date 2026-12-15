@@ -39,8 +39,7 @@
     transform:translate(-50%,-52%);border-radius:50%;
     background:radial-gradient(circle,rgba(255,217,77,.28) 0%,rgba(255,217,77,.08) 45%,transparent 70%);
     filter:blur(6px)}
-  .egg{position:relative;cursor:pointer;animation:float 3.4s ease-in-out infinite;
-    filter:drop-shadow(0 22px 34px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(255,205,60,.35))}
+  .egg{position:relative;z-index:1;cursor:pointer;animation:float 3.4s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-14px) rotate(1.2deg)}}
   .egg.wiggle{animation:wiggle .55s ease-in-out}
   @keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-8deg) scale(1.06)}75%{transform:rotate(8deg) scale(1.06)}}
@@ -119,46 +118,28 @@
     <div class="eyebrow">Welcome to our little world</div>
     <div class="egg-stage">
       <svg class="egg" id="egg" width="200" height="224" viewBox="0 0 200 224" role="img" aria-label="奶蛋">
-        <defs>
-          <linearGradient id="body" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#ffe873"/>
-            <stop offset="45%" stop-color="#ffd93b"/>
-            <stop offset="100%" stop-color="#ffc61f"/>
-          </linearGradient>
-          <radialGradient id="cheek" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffb59e" stop-opacity=".85"/>
-            <stop offset="100%" stop-color="#ffb59e" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="eye" cx="38%" cy="32%" r="75%">
-            <stop offset="0%" stop-color="#8bf0a4"/>
-            <stop offset="100%" stop-color="#2ea84f"/>
-          </radialGradient>
-        </defs>
         <!-- 小圆尾巴 -->
-        <circle cx="168" cy="166" r="20" fill="#ffd23f"/>
-        <circle cx="161" cy="158" r="7" fill="#ffe28a" opacity=".8"/>
+        <circle cx="168" cy="166" r="20" fill="#ffcf33"/>
         <!-- 小脚 -->
-        <ellipse cx="68" cy="210" rx="18" ry="9" fill="#ffca28"/>
-        <ellipse cx="128" cy="210" rx="18" ry="9" fill="#ffca28"/>
-        <!-- 身体 -->
-        <ellipse cx="97" cy="114" rx="73" ry="88" fill="url(#body)"/>
-        <!-- 柔和高光 -->
-        <ellipse cx="66" cy="62" rx="26" ry="16" fill="#fffbe8" opacity=".45" transform="rotate(-24 66 62)"/>
+        <ellipse cx="68" cy="210" rx="18" ry="9" fill="#ffcf33"/>
+        <ellipse cx="128" cy="210" rx="18" ry="9" fill="#ffcf33"/>
+        <!-- 身体：扁平纯色亮黄 -->
+        <ellipse cx="97" cy="114" rx="73" ry="88" fill="#ffd93b"/>
         <!-- 头顶小呆毛 -->
-        <path d="M97 27 Q92 10 78 8 Q94 2 102 14 Q112 2 124 10 Q108 12 103 27 Z" fill="#ffd23f"/>
+        <path d="M97 27 Q92 10 78 8 Q94 2 102 14 Q112 2 124 10 Q108 12 103 27 Z" fill="#ffcf33"/>
         <!-- 小手 -->
-        <ellipse cx="19" cy="132" rx="15" ry="10" fill="#ffd23f" transform="rotate(30 19 132)"/>
-        <ellipse cx="176" cy="132" rx="15" ry="10" fill="#ffd23f" transform="rotate(-30 176 132)"/>
-        <!-- 绿色眼睛 -->
-        <circle cx="71" cy="108" r="13" fill="url(#eye)"/>
-        <circle cx="124" cy="108" r="13" fill="url(#eye)"/>
-        <circle cx="75.5" cy="103" r="4.6" fill="#fff"/>
-        <circle cx="128.5" cy="103" r="4.6" fill="#fff"/>
-        <circle cx="67" cy="113" r="2" fill="#fff" opacity=".85"/>
-        <circle cx="120" cy="113" r="2" fill="#fff" opacity=".85"/>
-        <!-- 腮红 -->
-        <ellipse cx="49" cy="132" rx="14" ry="9" fill="url(#cheek)"/>
-        <ellipse cx="146" cy="132" rx="14" ry="9" fill="url(#cheek)"/>
+        <ellipse cx="19" cy="132" rx="15" ry="10" fill="#ffcf33" transform="rotate(30 19 132)"/>
+        <ellipse cx="176" cy="132" rx="15" ry="10" fill="#ffcf33" transform="rotate(-30 176 132)"/>
+        <!-- 绿色眼睛：纯色 -->
+        <circle cx="71" cy="108" r="13" fill="#2fbf5a"/>
+        <circle cx="124" cy="108" r="13" fill="#2fbf5a"/>
+        <circle cx="75.5" cy="103" r="4.6" fill="#ffffff"/>
+        <circle cx="128.5" cy="103" r="4.6" fill="#ffffff"/>
+        <circle cx="67" cy="113" r="2" fill="#ffffff"/>
+        <circle cx="120" cy="113" r="2" fill="#ffffff"/>
+        <!-- 腮红：纯色半透明粉 -->
+        <ellipse cx="49" cy="132" rx="13" ry="8" fill="#ffab91" opacity="0.75"/>
+        <ellipse cx="146" cy="132" rx="13" ry="8" fill="#ffab91" opacity="0.75"/>
         <!-- 小嘴 -->
         <path d="M88 130 Q97 140 107 130" stroke="#b57a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
       </svg>
