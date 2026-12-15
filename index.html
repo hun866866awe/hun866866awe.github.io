@@ -120,33 +120,35 @@
     <div class="egg-stage">
       <svg class="egg" id="egg" width="200" height="224" viewBox="0 0 200 224" role="img" aria-label="奶蛋">
         <defs>
-          <radialGradient id="body" cx="36%" cy="26%" r="80%">
-            <stop offset="0%" stop-color="#fff3b8"/>
-            <stop offset="42%" stop-color="#ffd94d"/>
-            <stop offset="100%" stop-color="#f5ae1e"/>
-          </radialGradient>
+          <linearGradient id="body" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffe873"/>
+            <stop offset="45%" stop-color="#ffd93b"/>
+            <stop offset="100%" stop-color="#ffc61f"/>
+          </linearGradient>
           <radialGradient id="cheek" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff9d6b" stop-opacity=".95"/>
-            <stop offset="100%" stop-color="#ff9d6b" stop-opacity="0"/>
+            <stop offset="0%" stop-color="#ffb59e" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#ffb59e" stop-opacity="0"/>
           </radialGradient>
           <radialGradient id="eye" cx="38%" cy="32%" r="75%">
-            <stop offset="0%" stop-color="#5fd67f"/>
-            <stop offset="100%" stop-color="#1f7a3d"/>
+            <stop offset="0%" stop-color="#8bf0a4"/>
+            <stop offset="100%" stop-color="#2ea84f"/>
           </radialGradient>
         </defs>
         <!-- 小圆尾巴 -->
-        <circle cx="168" cy="166" r="20" fill="#f7bd2e"/>
+        <circle cx="168" cy="166" r="20" fill="#ffd23f"/>
         <circle cx="161" cy="158" r="7" fill="#ffe28a" opacity=".8"/>
         <!-- 小脚 -->
-        <ellipse cx="68" cy="210" rx="18" ry="9" fill="#eda71a"/>
-        <ellipse cx="128" cy="210" rx="18" ry="9" fill="#eda71a"/>
+        <ellipse cx="68" cy="210" rx="18" ry="9" fill="#ffca28"/>
+        <ellipse cx="128" cy="210" rx="18" ry="9" fill="#ffca28"/>
         <!-- 身体 -->
         <ellipse cx="97" cy="114" rx="73" ry="88" fill="url(#body)"/>
+        <!-- 柔和高光 -->
+        <ellipse cx="66" cy="62" rx="26" ry="16" fill="#fffbe8" opacity=".45" transform="rotate(-24 66 62)"/>
         <!-- 头顶小呆毛 -->
-        <path d="M97 27 Q92 10 78 8 Q94 2 102 14 Q112 2 124 10 Q108 12 103 27 Z" fill="#f7bd2e"/>
+        <path d="M97 27 Q92 10 78 8 Q94 2 102 14 Q112 2 124 10 Q108 12 103 27 Z" fill="#ffd23f"/>
         <!-- 小手 -->
-        <ellipse cx="19" cy="132" rx="15" ry="10" fill="#f7bd2e" transform="rotate(30 19 132)"/>
-        <ellipse cx="176" cy="132" rx="15" ry="10" fill="#f7bd2e" transform="rotate(-30 176 132)"/>
+        <ellipse cx="19" cy="132" rx="15" ry="10" fill="#ffd23f" transform="rotate(30 19 132)"/>
+        <ellipse cx="176" cy="132" rx="15" ry="10" fill="#ffd23f" transform="rotate(-30 176 132)"/>
         <!-- 绿色眼睛 -->
         <circle cx="71" cy="108" r="13" fill="url(#eye)"/>
         <circle cx="124" cy="108" r="13" fill="url(#eye)"/>
@@ -158,7 +160,7 @@
         <ellipse cx="49" cy="132" rx="14" ry="9" fill="url(#cheek)"/>
         <ellipse cx="146" cy="132" rx="14" ry="9" fill="url(#cheek)"/>
         <!-- 小嘴 -->
-        <path d="M88 130 Q97 140 107 130" stroke="#8a5a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M88 130 Q97 140 107 130" stroke="#b57a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
       </svg>
     </div>
     <h1>主人 <span class="amp">&amp;</span> 奶蛋</h1>
