@@ -1,371 +1,1301 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WebTest Lab - 网页检测实验室</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>设备实验室 · Device Lab</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:#e8edfa;
- font-family:Arial,"Microsoft YaHei",sans-serif;
-}
-header{
- padding:22px 6%;border-bottom:1px solid #27314a;
- display:flex;justify-content:space-between;align-items:center;
-}
-.logo{font-size:21px;font-weight:bold;color:#62a5ff}
-.status{color:#42d99b;font-size:13px}
-main{max-width:1100px;margin:30px auto;padding:0 18px}
-h1{font-size:30px;margin-bottom:8px}
-.sub{color:#8997b3;font-size:14px}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:15px;margin-top:25px
-}
-.panel{
- background:#141c30;border:1px solid #273650;
- border-radius:13px;padding:19px;min-width:0
-}
-.panel h2{font-size:17px;margin:0 0 17px}
-.item{
- display:flex;justify-content:space-between;gap:12px;
- padding:11px 0;border-bottom:1px solid #27314a;
- font-size:13px
-}
-.item span:first-child{color:#91a0bb}
-.item span:last-child{text-align:right;overflow-wrap:anywhere}
-.value{color:#65b4ff}
-.buttons{display:flex;gap:9px;flex-wrap:wrap}
-button{
- background:#2467dc;color:white;border:0;
- padding:11px 16px;border-radius:8px;
- cursor:pointer;font-size:13px
-}
-button:hover{background:#3984fa}
-button.secondary{background:#273650}
-button.danger{background:#9c3848}
-.result{
- margin-top:13px;padding:12px;background:#0c1425;
- border-radius:8px;font-size:13px;color:#a8b9d5;
- overflow-wrap:anywhere
-}
-footer{text-align:center;color:#64738e;padding:30px;font-size:12px}
-@media(max-width:650px){
- .grid{grid-template-columns:1fr}
- header{padding:18px}
- h1{font-size:25px}
-}
+  :root{
+    --bg:#f4f5f7;
+    --surface:#ffffff;
+    --surface-2:#f8f9fb;
+    --border:#e4e7ec;
+    --border-strong:#d3d8e0;
+    --text:#15181e;
+    --muted:#6b7280;
+    --muted-2:#9aa1ac;
+    --accent:#2563eb;
+    --accent-soft:#eef4ff;
+    --ok:#15803d;
+    --warn:#b45309;
+    --err:#b91c1c;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  [data-theme="dark"]{
+    --bg:#0f1115;
+    --surface:#171a20;
+    --surface-2:#1c2027;
+    --border:#262b34;
+    --border-strong:#333a45;
+    --text:#e8eaf0;
+    --muted:#9aa3b2;
+    --muted-2:#6b7280;
+    --accent:#5b8def;
+    --accent-soft:#17233d;
+    --ok:#34d399;
+    --warn:#fbbf24;
+    --err:#f87171;
+    --shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  code{font-family:var(--mono)}
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;justify-content:space-between;
+    height:56px;padding:0 20px;
+    background:color-mix(in srgb,var(--surface) 86%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{
+    width:26px;height:26px;border-radius:7px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--text);color:var(--bg);
+  }
+  .brand-name{font-weight:650;font-size:15px;letter-spacing:.2px}
+  .brand-sub{font-size:12px;color:var(--muted-2);letter-spacing:.4px}
+  .topbar-right{display:flex;align-items:center;gap:14px}
+  .net{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+  .net-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+  .net.offline .net-dot{background:var(--err)}
+
+  /* ===== 标签导航 ===== */
+  .tabs{
+    position:sticky;top:56px;z-index:20;
+    display:flex;gap:2px;overflow-x:auto;
+    padding:0 12px;background:var(--bg);
+    border-bottom:1px solid var(--border);
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:none;border:0;background:none;color:var(--muted);
+    font-size:14px;padding:12px 13px;position:relative;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--text);font-weight:600}
+  .tab.active::after{
+    content:"";position:absolute;left:13px;right:13px;bottom:-1px;height:2px;
+    background:var(--accent);border-radius:2px 2px 0 0;
+  }
+
+  /* ===== 内容 ===== */
+  main{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+  .view{display:none}
+  .view.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .view-head{margin:4px 0 22px}
+  .view-head h2{margin:0 0 6px;font-size:20px;font-weight:650;letter-spacing:.2px}
+  .view-head p{margin:0;color:var(--muted);font-size:13.5px}
+
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+  .card-title{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+  .card-note{font-size:12.5px;color:var(--muted-2)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+  .stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px}
+  .stat-label{font-size:12px;color:var(--muted);letter-spacing:.3px}
+  .stat-value{font-size:14px;font-weight:600;word-break:break-all;font-variant-numeric:tabular-nums}
+  .stat-value.mono{font-family:var(--mono);font-size:13.5px;font-weight:500}
+  .stat-value.small{font-size:12.5px;font-weight:500}
+  .stat-value.ok{color:var(--ok)}
+  .stat-value.warn{color:var(--warn)}
+  .stat-value.err{color:var(--err)}
+
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .row:last-child{margin-bottom:0}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:34px;padding:0 14px;border-radius:7px;
+    border:1px solid var(--border-strong);background:var(--surface);color:var(--text);
+    font-size:13.5px;transition:background .12s,border-color .12s;
+  }
+  .btn:hover{background:var(--surface-2);border-color:var(--muted-2)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+  .btn.ghost{background:none;border-color:var(--border);color:var(--muted)}
+  .btn.ghost:hover{color:var(--text);border-color:var(--border-strong)}
+  .btn.sm{height:30px;padding:0 10px;font-size:12.5px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .field{
+    height:36px;border:1px solid var(--border-strong);border-radius:7px;
+    background:var(--surface);color:var(--text);padding:0 12px;font-size:13.5px;
+    font-family:var(--mono);outline:none;width:160px;
+  }
+  .field:focus{border-color:var(--accent)}
+
+  .status{font-size:13px;color:var(--muted)}
+  .status .ok{color:var(--ok)}
+  .status .err{color:var(--err)}
+  .status .warn{color:var(--warn)}
+
+  .ua-wrap{display:flex;align-items:flex-start;gap:12px}
+  .ua-code{
+    flex:1;min-width:0;font-family:var(--mono);font-size:12.5px;line-height:1.7;
+    color:var(--muted);word-break:break-all;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;
+    max-height:160px;overflow:auto;white-space:pre-wrap;
+  }
+
+  .live{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .live .stat{flex:1;min-width:110px;background:var(--surface);border:1px solid var(--border-strong)}
+  .live .stat-value{font-family:var(--mono);font-weight:500}
+
+  .pad{
+    height:220px;border:1px dashed var(--border-strong);border-radius:10px;
+    background:var(--surface-2);touch-action:none;user-select:none;-webkit-user-select:none;
+    position:relative;overflow:hidden;
+  }
+  .pad-hint{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--muted-2);font-size:13px;pointer-events:none;
+  }
+  .pdot{position:absolute;width:34px;height:34px;border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent);pointer-events:none}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13.5px}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-family:var(--mono);font-size:13px;word-break:break-all}
+
+  .meter{height:6px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s}
+
+  .divider{height:1px;background:var(--border);margin:16px 0}
+
+  footer{
+    max-width:1040px;margin:0 auto;padding:0 20px 40px;
+    color:var(--muted-2);font-size:12.5px;
+  }
+
+  @media (max-width:640px){
+    .topbar{padding:0 14px}
+    main{padding:22px 14px 56px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    .ua-wrap{flex-direction:column}
+  }
 </style>
 </head>
-
 <body>
-<header>
- <div class="logo">◈ WebTest Lab</div>
- <div class="status">● SYSTEM ONLINE</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <span class="brand-name">设备实验室</span>
+    <span class="brand-sub">DEVICE LAB</span>
+  </div>
+  <div class="topbar-right">
+    <span class="net" id="netStatus"><span class="net-dot"></span><span id="netText">在线</span></span>
+    <button class="btn ghost sm" id="themeBtn" type="button"><span id="themeLabel">深色</span></button>
+  </div>
 </header>
 
-<main>
- <h1>网页检测实验室</h1>
- <div class="sub">WEB DIAGNOSTICS & DEVICE INSPECTOR</div>
+<nav class="tabs" id="tabs" aria-label="功能导航"></nav>
 
- <div class="grid">
+<main id="views">
 
-  <section class="panel">
-   <h2>📱 设备信息</h2>
-   <div class="item"><span>设备类型</span><span class="value" id="device">检测中</span></div>
-   <div class="item"><span>操作系统</span><span id="os">-</span></div>
-   <div class="item"><span>设备品牌</span><span id="brand">-</span></div>
-   <div class="item"><span>设备型号</span><span id="model">-</span></div>
-   <div class="item"><span>触摸支持</span><span id="touch">-</span></div>
-   <div class="item"><span>屏幕分辨率</span><span id="screen">-</span></div>
-   <div class="item"><span>网页窗口</span><span id="viewport">-</span></div>
-   <div class="item"><span>像素比例 DPR</span><span id="dpr">-</span></div>
+  <!-- 概览 -->
+  <section class="view" data-view="overview">
+    <div class="view-head"><h2>设备概览</h2><p>设备与浏览器的基本身份信息，全部在本地解析。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">网站访问</span><span class="card-note">全站所有访客累计</span></div>
+      <div class="grid">
+        <span class="stat"><span class="stat-label">网站累积访问量</span><span class="stat-value mono" id="siteVisits" style="font-size:22px;font-weight:650;color:var(--accent)">…</span></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">设备</span></div>
+      <div class="grid" id="ovDevice"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">环境</span></div>
+      <div class="grid" id="ovEnv"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">用户代理</span><span class="card-note">UA 字符串</span></div>
+      <div class="ua-wrap">
+        <code class="ua-code" id="uaText"></code>
+        <button class="btn sm" id="copyUa" type="button"><span>复制</span></button>
+      </div>
+    </div>
   </section>
 
-  <section class="panel">
-   <h2>🌐 浏览器信息</h2>
-   <div class="item"><span>浏览器</span><span id="browser">-</span></div>
-   <div class="item"><span>浏览器语言</span><span id="language">-</span></div>
-   <div class="item"><span>时区</span><span id="timezone">-</span></div>
-   <div class="item"><span>JavaScript</span><span class="value">正常运行</span></div>
-   <div class="item"><span>Cookie</span><span id="cookie">-</span></div>
-   <div class="item"><span>LocalStorage</span><span id="storage">-</span></div>
-   <div class="item"><span>网络状态</span><span id="network">-</span></div>
-   <div class="item"><span>网络类型</span><span id="networkType">-</span></div>
+  <!-- 显示 -->
+  <section class="view" data-view="display">
+    <div class="view-head"><h2>屏幕与显示</h2><p>分辨率、缩放、方向与媒体特性。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">基础参数</span></div>
+      <div class="grid" id="dispBase"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">屏幕方向</span></div>
+      <div class="grid" id="dispOrient"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">媒体特性</span></div>
+      <div class="grid" id="dispMedia"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">刷新率</span><span class="card-note" id="rrNote"></span></div>
+      <div class="row"><span class="stat" style="flex:1"><span class="stat-label">估算刷新率</span><span class="stat-value mono" id="rrValue">待测量</span></span>
+      <button class="btn" id="rrBtn" type="button"><span>开始测量</span></button></div>
+    </div>
   </section>
 
-  <section class="panel">
-   <h2>👥 访问统计</h2>
-   <div class="item"><span>当前浏览器访问次数</span><span id="visits">-</span></div>
-   <div class="item"><span>当前会话访问次数</span><span id="sessions">-</span></div>
-   <div class="item"><span>访问时间</span><span id="visitTime">-</span></div>
-   <div class="item"><span>页面运行时间</span><span id="runtime">0秒</span></div>
-   <div class="result">
-    注：目前统计仅保存在本地浏览器，并非全站真实访客排名。
-   </div>
+  <!-- 震动 -->
+  <section class="view" data-view="vibration">
+    <div class="view-head"><h2>震动</h2><p>调用设备马达进行短震或自定义模式，需要浏览器支持。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">支持状态</span></div>
+      <div class="row"><span class="status" id="vibStatus"></span></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">预设模式</span></div>
+      <div class="row" id="vibPresets"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">自定义</span><span class="card-note">时长或模式，单位毫秒，逗号分隔</span></div>
+      <div class="row">
+        <input class="field" id="vibPattern" type="text" inputmode="numeric" placeholder="如 100,50,100">
+        <button class="btn primary" id="vibRun" type="button"><span>震动</span></button>
+        <button class="btn ghost" id="vibStop" type="button"><span>停止</span></button>
+      </div>
+    </div>
   </section>
 
-  <section class="panel">
-   <h2>🧪 网页功能测试</h2>
-   <div class="buttons">
-    <button onclick="testAlert()">弹窗测试</button>
-    <button onclick="testStorage()">存储测试</button>
-    <button onclick="testClipboard()">复制测试</button>
-    <button onclick="testFullscreen()">全屏测试</button>
-    <button class="secondary" onclick="testNetwork()">网络测试</button>
-    <button class="secondary" onclick="refreshInfo()">重新检测</button>
-   </div>
-   <div class="result" id="testResult">等待执行测试...</div>
+  <!-- 电池 -->
+  <section class="view" data-view="battery">
+    <div class="view-head"><h2>电池</h2><p>电量与充放电状态，实时刷新。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">状态</span><span class="card-note" id="batNote"></span></div>
+      <div class="grid" id="batGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">电量</span></div>
+      <div class="meter" style="margin-bottom:8px"><i id="batMeter" style="width:0%"></i></div>
+      <div class="row"><span class="status" id="batText"></span></div>
+    </div>
   </section>
 
-  <section class="panel">
-   <h2>📊 实时环境</h2>
-   <div class="item"><span>当前窗口宽度</span><span id="liveWidth">-</span></div>
-   <div class="item"><span>当前窗口高度</span><span id="liveHeight">-</span></div>
-   <div class="item"><span>在线状态</span><span id="liveOnline">-</span></div>
-   <div class="item"><span>当前页面地址</span><span id="url">-</span></div>
+  <!-- 网络 -->
+  <section class="view" data-view="network">
+    <div class="view-head"><h2>网络</h2><p>连接类型与带宽估计，以及参考延迟。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">连接信息</span></div>
+      <div class="grid" id="netGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">延迟测试</span><span class="card-note">向公开探测地址发起请求计时</span></div>
+      <div class="row">
+        <button class="btn primary" id="pingBtn" type="button"><span>开始测试</span></button>
+        <span class="status" id="pingResult"></span>
+      </div>
+    </div>
   </section>
 
-  <section class="panel">
-   <h2>🛠️ 其他工具</h2>
-   <div class="buttons">
-    <button onclick="copyReport()">复制设备报告</button>
-    <button class="secondary" onclick="location.reload()">刷新网页</button>
-    <button class="secondary" onclick="toggleTheme()">切换背景</button>
-   </div>
-   <div class="result" id="toolResult">工具准备就绪。</div>
+  <!-- 内存 -->
+  <section class="view" data-view="memory">
+    <div class="view-head"><h2>内存</h2><p>设备内存与浏览器堆、存储配额。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">内存</span></div>
+      <div class="grid" id="memGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">存储配额</span><span class="card-note" id="memQuotaNote"></span></div>
+      <div class="grid" id="memQuota"></div>
+    </div>
   </section>
 
- </div>
+  <!-- 传感器 -->
+  <section class="view" data-view="sensors">
+    <div class="view-head"><h2>传感器</h2><p>运动与环境传感器实时读数，按需开启。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">可用性</span></div>
+      <div class="grid" id="senGrid"></div>
+    </div>
+    <div class="card" id="senLiveWrap" hidden>
+      <div class="card-head"><span class="card-title" id="senLiveTitle"></span><span class="card-note" id="senLiveNote"></span></div>
+      <div class="live" id="senLive"></div>
+      <div class="row"><button class="btn" id="senStop" type="button"><span>停止</span></button></div>
+    </div>
+  </section>
+
+  <!-- 硬件 -->
+  <section class="view" data-view="hardware">
+    <div class="view-head"><h2>硬件与权限</h2><p>定位、剪贴板、音视频、图形与交互硬件。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">定位</span></div>
+      <div class="row">
+        <button class="btn primary" id="geoBtn" type="button"><span>获取位置</span></button>
+        <span class="status" id="geoResult"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">剪贴板</span></div>
+      <div class="row">
+        <button class="btn" id="clipWrite" type="button"><span>写入测试</span></button>
+        <button class="btn" id="clipRead" type="button"><span>读取</span></button>
+        <span class="status" id="clipResult"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">摄像头与麦克风</span></div>
+      <div class="row">
+        <button class="btn" id="camList" type="button"><span>列出设备</span></button>
+        <button class="btn primary" id="camTest" type="button"><span>测试摄像头</span></button>
+        <button class="btn ghost" id="camStop" type="button" disabled><span>停止</span></button>
+      </div>
+      <div class="kv" id="camListOut" style="margin-top:12px"></div>
+      <video id="camPreview" autoplay playsinline muted style="width:100%;max-width:320px;border-radius:8px;background:#000;margin-top:12px;display:none"></video>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">通知</span></div>
+      <div class="row">
+        <button class="btn" id="notifAsk" type="button"><span>请求权限</span></button>
+        <button class="btn primary" id="notifSend" type="button"><span>发送测试通知</span></button>
+        <span class="status" id="notifResult"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">全屏</span></div>
+      <div class="row">
+        <button class="btn" id="fsBtn" type="button"><span>进入全屏</span></button>
+        <span class="status" id="fsResult"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">图形与音频</span></div>
+      <div class="grid" id="hwMedia"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">可选接口</span></div>
+      <div class="grid" id="hwApi"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">游戏手柄</span></div>
+      <div class="row">
+        <button class="btn" id="padBtn" type="button"><span>刷新</span></button>
+        <span class="status" id="padResult"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 存储 -->
+  <section class="view" data-view="storage">
+    <div class="view-head"><h2>存储</h2><p>各存储介质的读写可用性测试。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">本地存储</span></div>
+      <div class="grid" id="stGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">IndexedDB</span></div>
+      <div class="row">
+        <button class="btn primary" id="idbBtn" type="button"><span>读写测试</span></button>
+        <span class="status" id="idbResult"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">配额</span></div>
+      <div class="grid" id="stQuota"></div>
+    </div>
+  </section>
+
+  <!-- 性能 -->
+  <section class="view" data-view="benchmark">
+    <div class="view-head"><h2>性能</h2><p>单线程整数运算与内存吞吐的本地基准。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">基准测试</span><span class="card-note">结果仅供参考，与后台负载相关</span></div>
+      <div class="row">
+        <button class="btn primary" id="bmBtn" type="button"><span>开始测试</span></button>
+        <span class="status" id="bmStatus"></span>
+      </div>
+      <div class="divider"></div>
+      <div class="grid" id="bmGrid"></div>
+    </div>
+  </section>
+
+  <!-- 输入 -->
+  <section class="view" data-view="input">
+    <div class="view-head"><h2>输入</h2><p>键盘与触控/指针事件的实时捕获。</p></div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">键盘</span><span class="card-note">在此页面点击任意处后按键</span></div>
+      <div class="grid" id="keyGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">触控 / 指针</span></div>
+      <div class="pad" id="pad">
+        <span class="pad-hint">在此区域内触摸或移动鼠标</span>
+      </div>
+      <div class="grid" id="touchGrid" style="margin-top:12px"></div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
- WEBTEST LAB · WEB DIAGNOSTICS PLATFORM<br><br>
- Device detection is based on browser-provided information.
+  <p>所有检测均在浏览器本地完成，不上传、不存储任何数据。部分能力受浏览器或系统安全策略限制，缺失属于正常现象。</p>
 </footer>
 
 <script>
-const $ = id => document.getElementById(id);
-const ua = navigator.userAgent;
-const startTime = Date.now();
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 
-function detectDevice(){
- const mobile = /Android|iPhone|iPod|Mobile/i.test(ua);
- const tablet = /iPad|Tablet/i.test(ua) ||
-  (navigator.platform === "MacIntel" &&
-   navigator.maxTouchPoints > 1);
+/* ===== 主题 ===== */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('dl-theme', t);
+  $('#themeLabel').textContent = t === 'light' ? '深色' : '浅色';
+}
+applyTheme(localStorage.getItem('dl-theme') || 'light');
+$('#themeBtn').addEventListener('click', () => {
+  const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(t);
+});
 
- let type = tablet ? "平板设备" :
-  mobile ? "手机设备" : "电脑设备";
-
- $("device").textContent = type;
-
- let os = "未知系统";
- if(/iPhone|iPad|iPod/i.test(ua)) os="iOS / iPadOS";
- else if(/Android/i.test(ua)) os="Android";
- else if(/Windows/i.test(ua)) os="Windows";
- else if(/Mac OS/i.test(ua)) os="macOS";
- else if(/Linux/i.test(ua)) os="Linux";
-
- $("os").textContent=os;
-
- let brand="未知品牌";
- let model="浏览器未提供具体型号";
-
- if(/iPhone/i.test(ua)){
-   brand="Apple";
-   model="iPhone（具体型号不可用）";
- }else if(/iPad/i.test(ua)){
-   brand="Apple";
-   model="iPad";
- }else if(/Android/i.test(ua)){
-   const match=ua.match(/;\s*([^;)]+)\s+Build\//);
-   if(match){
-     model=match[1];
-     brand=/vivo/i.test(model)?"vivo":
-       /OPPO/i.test(model)?"OPPO":
-       /Redmi|Xiaomi/i.test(model)?"Xiaomi":
-       /HUAWEI/i.test(model)?"Huawei":"Android设备";
-   }
- }
-
- $("brand").textContent=brand;
- $("model").textContent=model;
- $("touch").textContent=
-  navigator.maxTouchPoints>0?"支持":"不支持";
- $("screen").textContent=
-  screen.width+" × "+screen.height;
- $("viewport").textContent=
-  innerWidth+" × "+innerHeight;
- $("dpr").textContent=window.devicePixelRatio;
+/* ===== 通用工具 ===== */
+function fmtBytes(n){
+  if(n == null || isNaN(n)) return '不可用';
+  if(n === 0) return '0 B';
+  const u = ['B','KB','MB','GB','TB'];
+  const i = Math.min(u.length-1, Math.floor(Math.log(n)/Math.log(1024)));
+  return (n/Math.pow(1024,i)).toFixed(i===0?0:1) + ' ' + u[i];
+}
+function stat(label, value, opts={}){
+  const el = document.createElement('div');
+  el.className = 'stat';
+  const l = document.createElement('span'); l.className = 'stat-label'; l.textContent = label;
+  const v = document.createElement('span'); v.className = 'stat-value' + (opts.mono?' mono':'') + (opts.small?' small':'') + (opts.tone?' '+opts.tone:'');
+  v.textContent = value;
+  el.append(l, v);
+  return el;
+}
+function fillGrid(id, entries){
+  const g = $('#'+id);
+  g.innerHTML = '';
+  entries.forEach(([l, v, o]) => g.appendChild(stat(l, v, o||{})));
+}
+function btn(label, cls, onclick){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn' + (cls?' '+cls:'');
+  const s = document.createElement('span'); s.textContent = label;
+  b.appendChild(s);
+  if(onclick) b.addEventListener('click', onclick);
+  return b;
+}
+function yesno(v, extra){
+  return v ? ('支持' + (extra?' · '+extra:'')) : '不支持';
 }
 
-function detectBrowser(){
- let name="未知浏览器";
- if(/Edg\//.test(ua)) name="Microsoft Edge";
- else if(/OPR\//.test(ua)) name="Opera";
- else if(/CriOS\//.test(ua)) name="Chrome iOS";
- else if(/FxiOS\//.test(ua)) name="Firefox iOS";
- else if(/Chrome\//.test(ua)) name="Chrome";
- else if(/Firefox\//.test(ua)) name="Firefox";
- else if(/Safari\//.test(ua)) name="Safari";
+/* ===== 导航 ===== */
+const VIEWS = [
+  ['overview','概览'],['display','显示'],['vibration','震动'],['battery','电池'],
+  ['network','网络'],['memory','内存'],['sensors','传感器'],['hardware','硬件'],
+  ['storage','存储'],['benchmark','性能'],['input','输入']
+];
+const tabsEl = $('#tabs');
+VIEWS.forEach(([id, label]) => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.type = 'button'; b.dataset.view = id;
+  const s = document.createElement('span'); s.textContent = label;
+  b.appendChild(s);
+  b.addEventListener('click', () => location.hash = id);
+  tabsEl.appendChild(b);
+});
 
- $("browser").textContent=name;
- $("language").textContent=navigator.language;
- $("timezone").textContent=
-  Intl.DateTimeFormat().resolvedOptions().timeZone;
- $("cookie").textContent=
-  navigator.cookieEnabled?"已启用":"已禁用";
-
- try{
-  localStorage.setItem("_webtest","ok");
-  $("storage").textContent="正常";
-  localStorage.removeItem("_webtest");
- }catch(e){
-  $("storage").textContent="不可用";
- }
-
- updateNetwork();
-}
-
-function updateNetwork(){
- $("network").textContent=
-  navigator.onLine?"在线":"离线";
-
- const n=navigator.connection ||
-  navigator.mozConnection || navigator.webkitConnection;
-
- $("networkType").textContent=
-  n ? (n.effectiveType || n.type || "未知") :
-  "浏览器不支持";
-}
-
-function visitStats(){
- try{
-  let visits=Number(localStorage.getItem("wt_visits")||0)+1;
-  localStorage.setItem("wt_visits",visits);
-  $("visits").textContent=visits;
-
-  let sessions=Number(sessionStorage.getItem("wt_sessions")||0)+1;
-  sessionStorage.setItem("wt_sessions",sessions);
-  $("sessions").textContent=sessions;
- }catch(e){
-  $("visits").textContent="不可用";
-  $("sessions").textContent="不可用";
- }
-
- $("visitTime").textContent=new Date().toLocaleString();
-}
-
-function refreshInfo(){
- detectDevice();
- detectBrowser();
- updateLive();
- $("testResult").textContent="设备信息已重新检测。";
-}
-
-function updateLive(){
- $("liveWidth").textContent=innerWidth+"px";
- $("liveHeight").textContent=innerHeight+"px";
- $("liveOnline").textContent=navigator.onLine?"在线":"离线";
- $("url").textContent=location.href;
- $("viewport").textContent=innerWidth+" × "+innerHeight;
-}
-
-function testAlert(){
- alert("WebTest Lab：弹窗功能正常！");
- $("testResult").textContent="✓ 弹窗功能正常";
-}
-
-function testStorage(){
- try{
-  localStorage.setItem("webtest_demo","success");
-  const result=localStorage.getItem("webtest_demo");
-  localStorage.removeItem("webtest_demo");
-  $("testResult").textContent=
-   result==="success"?"✓ 本地存储测试成功":"✗ 测试失败";
- }catch(e){
-  $("testResult").textContent="✗ 存储不可用："+e.message;
- }
-}
-
-async function testClipboard(){
- try{
-  await navigator.clipboard.writeText("WebTest Lab Clipboard Test");
-  $("testResult").textContent="✓ 剪贴板复制成功";
- }catch(e){
-  $("testResult").textContent=
-   "✗ 复制失败，请确认网站使用HTTPS并允许剪贴板权限";
- }
-}
-
-async function testFullscreen(){
- try{
-  if(!document.fullscreenElement){
-   await document.documentElement.requestFullscreen();
-  }else{
-   await document.exitFullscreen();
+const inited = {};
+function route(){
+  let id = location.hash.replace('#','');
+  if(!VIEWS.some(v => v[0] === id)) id = 'overview';
+  $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === id));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === id));
+  if(!inited[id]){
+    inited[id] = true;
+    (initViews[id] || (()=>{}))();
   }
-  $("testResult").textContent="✓ 全屏操作成功";
- }catch(e){
-  $("testResult").textContent="✗ 全屏不可用："+e.message;
- }
+  window.scrollTo({top:0});
+}
+window.addEventListener('hashchange', route);
+
+/* ===== 网络状态指示 ===== */
+function updateNet(){
+  const on = navigator.onLine;
+  $('#netStatus').classList.toggle('offline', !on);
+  $('#netText').textContent = on ? '在线' : '离线';
+}
+window.addEventListener('online', updateNet);
+window.addEventListener('offline', updateNet);
+updateNet();
+
+/* ===== 概览 ===== */
+function parseUA(ua){
+  const out = {os:'未知', osVer:'', browser:'未知', bVer:'', engine:'', model:'', type:'桌面', arch:''};
+  if(/Windows NT ([\d.]+)/.test(ua)){ out.os='Windows'; out.osVer=RegExp.$1; }
+  else if(/Android ([\d.]+)/.test(ua)){ out.os='Android'; out.osVer=RegExp.$1;
+    const m = ua.match(/Android [\d.]+; ([^;)]+)/);
+    out.model = m ? m[1].trim() : '';
+  }
+  else if(/iPhone OS ([\d_]+)/.test(ua)){ out.os='iOS'; out.osVer=RegExp.$1.replace(/_/g,'.'); out.model='iPhone'; }
+  else if(/iPad OS ([\d_]+)/.test(ua)){ out.os='iPadOS'; out.osVer=RegExp.$1.replace(/_/g,'.'); out.model='iPad'; }
+  else if(/Mac OS X ([\d_]+)/.test(ua)){ out.os='macOS'; out.osVer=RegExp.$1.replace(/_/g,'.'); }
+  else if(/CrOS/.test(ua)){ out.os='ChromeOS'; }
+  else if(/Linux/.test(ua)){ out.os='Linux'; }
+
+  if(/Edg\/([\d.]+)/.test(ua)){ out.browser='Edge'; out.bVer=RegExp.$1; out.engine='Blink'; }
+  else if(/OPR\/([\d.]+)/.test(ua)){ out.browser='Opera'; out.bVer=RegExp.$1; out.engine='Blink'; }
+  else if(/CriOS\/([\d.]+)/.test(ua)){ out.browser='Chrome (iOS)'; out.bVer=RegExp.$1; out.engine='WebKit'; }
+  else if(/FxiOS\/([\d.]+)/.test(ua)){ out.browser='Firefox (iOS)'; out.bVer=RegExp.$1; out.engine='WebKit'; }
+  else if(/Firefox\/([\d.]+)/.test(ua)){ out.browser='Firefox'; out.bVer=RegExp.$1; out.engine='Gecko'; }
+  else if(/Chrome\/([\d.]+)/.test(ua)){ out.browser='Chrome'; out.bVer=RegExp.$1; out.engine='Blink'; }
+  else if(/Version\/([\d.]+).*Safari/.test(ua)){ out.browser='Safari'; out.bVer=RegExp.$1; out.engine='WebKit'; }
+
+  if(/Mobile|iPhone|Android/.test(ua) && !/iPad/.test(ua)) out.type = '手机';
+  else if(/Tablet|iPad/.test(ua)) out.type = '平板';
+  else if(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) { out.type='平板'; out.model = out.model || 'iPad（桌面 UA）'; }
+  if(/x86_64|WOW64|Win64/.test(ua)) out.arch = 'x86-64';
+  else if(/arm|aarch64/i.test(ua)) out.arch = 'ARM';
+  return out;
+}
+function guessModelFromScreen(){
+  const w = screen.width, h = screen.height, d = devicePixelRatio;
+  if(!/iPhone/i.test(navigator.userAgent) && !/Macintosh/.test(navigator.userAgent)) return '';
+  const p = [w,h,d].join(',');
+  const map = {
+    '320,568,2':'iPhone SE (1st) / 5s',
+    '375,667,2':'iPhone SE (2nd/3rd) / 6 / 7 / 8',
+    '414,736,3':'iPhone 6/7/8 Plus',
+    '375,812,3':'iPhone X / XS / 11 Pro',
+    '414,896,2':'iPhone XR / 11',
+    '390,844,3':'iPhone 12 / 13 / 14',
+    '393,852,3':'iPhone 14 Pro / 15 / 16',
+    '428,926,3':'iPhone 12/13/14 Pro Max',
+    '430,932,3':'iPhone 15 Pro Max / 16 Plus',
+    '402,874,3':'iPhone 16 Pro',
+    '440,956,3':'iPhone 16 Pro Max'
+  };
+  return map[p] || '';
+}
+function initOverview(){
+  const ua = navigator.userAgent;
+  const p = parseUA(ua);
+  const uad = navigator.userAgentData;
+  let brand = '';
+  let model = p.model;
+  if(uad){
+    const b = uad.brands && uad.brands.map(x=>x.brand).filter(Boolean).join(' / ');
+    if(b) brand = b;
+    if(uad.model) model = uad.model;
+    if(uad.platform) p.os = uad.platform;
+  }
+  if(!model && p.os==='iOS') model = guessModelFromScreen();
+  if(!brand){
+    if(/iPhone|iPad/.test(ua)) brand = 'Apple';
+    else if(/Android/.test(ua) && model) brand = model.split(' ')[0];
+    else brand = '未知';
+  }
+  const deviceName = model ? model : (p.type + '设备');
+
+  fillGrid('ovDevice', [
+    ['设备类型', p.type],
+    ['品牌', brand],
+    ['型号', model || '未知', {mono:false}],
+    ['操作系统', p.os + (p.osVer?' '+p.osVer:'')],
+    ['浏览器', p.browser + (p.bVer?' '+p.bVer:'')],
+    ['渲染引擎', p.engine || '未知'],
+    ['架构', p.arch || (uad && uad.architecture) || '未知'],
+    ['CPU 并发数', navigator.hardwareConcurrency || '未知'],
+    ['平台', navigator.platform || '未知'],
+  ]);
+  fillGrid('ovEnv', [
+    ['语言', navigator.language || '未知'],
+    ['时区', Intl.DateTimeFormat().resolvedOptions().timeZone || '未知'],
+    ['Cookie 已启用', navigator.cookieEnabled ? '是' : '否'],
+    ['Do Not Track', navigator.doNotTrack || '未设置'],
+    ['触摸点数', String(navigator.maxTouchPoints)],
+    ['在线状态', navigator.onLine ? '在线' : '离线'],
+    ['是否插件', navigator.plugins.length + ' 个'],
+  ]);
+  $('#uaText').textContent = ua;
+  $('#copyUa').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ua); toast('已复制 UA'); }
+    catch(e){ toast('复制失败'); }
+  });
 }
 
-function testNetwork(){
- $("testResult").textContent=
-  navigator.onLine?"✓ 浏览器报告网络在线":"✗ 浏览器报告网络离线";
+/* ===== 显示 ===== */
+function initDisplay(){
+  const refresh = () => {
+    fillGrid('dispBase', [
+      ['屏幕分辨率', screen.width + ' × ' + screen.height, {mono:true}],
+      ['可用分辨率', screen.availWidth + ' × ' + screen.availHeight, {mono:true}],
+      ['视口尺寸', innerWidth + ' × ' + innerHeight, {mono:true}],
+      ['设备像素比', devicePixelRatio, {mono:true}],
+      ['色深', screen.colorDepth + ' bit'],
+      ['像素深度', screen.pixelDepth + ' bit'],
+      ['触摸点数', String(navigator.maxTouchPoints)],
+    ]);
+    const o = screen.orientation || {};
+    fillGrid('dispOrient', [
+      ['类型', o.type || '未知'],
+      ['角度', o.angle != null ? o.angle + '°' : '未知'],
+    ]);
+    const mq = (s) => matchMedia(s).matches ? '是' : '否';
+    fillGrid('dispMedia', [
+      ['支持悬停', mq('(hover: hover)')],
+      ['指针精度', matchMedia('(pointer: fine)').matches ? '精细' : '粗'],
+      ['偏好深色', mq('(prefers-color-scheme: dark)')],
+      ['减少动态', mq('(prefers-reduced-motion: reduce)')],
+      ['高对比度', mq('(prefers-contrast: more)')],
+      ['可显示范围', 'standalone' in navigator ? navigator.standalone ? '独立模式' : '浏览器' : '未知'],
+    ]);
+  };
+  refresh();
+  window.addEventListener('resize', refresh);
+  screen.orientation && screen.orientation.addEventListener('change', refresh);
+
+  $('#rrBtn').addEventListener('click', () => {
+    const btn = $('#rrBtn');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = '测量中…';
+    $('#rrValue').textContent = '测量中…';
+    $('#rrNote').textContent = '基于 requestAnimationFrame 估算';
+    let frames = 0;
+    const t0 = performance.now();
+    const tick = () => {
+      frames++;
+      if(performance.now() - t0 < 1000) requestAnimationFrame(tick);
+      else {
+        const hz = Math.round(frames / ((performance.now()-t0)/1000));
+        $('#rrValue').textContent = hz + ' Hz';
+        $('#rrNote').textContent = hz < 30 ? '低刷新率设备' : hz < 75 ? '标准刷新率' : '高刷新率';
+        btn.disabled = false;
+        btn.querySelector('span').textContent = '重新测量';
+      }
+    };
+    requestAnimationFrame(tick);
+  });
 }
 
-function toggleTheme(){
- document.body.classList.toggle("light");
- if(document.body.classList.contains("light")){
-  document.body.style.background="#edf2fa";
-  document.body.style.color="#17243b";
-  $("toolResult").textContent="已切换背景模式";
- }else{
-  document.body.style.background="#0b1020";
-  document.body.style.color="#e8edfa";
-  $("toolResult").textContent="已恢复深色背景";
- }
+/* ===== 震动 ===== */
+function vibrate(pattern){
+  if(!('vibrate' in navigator)) return {ok:false, msg:'当前浏览器不支持 Vibration API'};
+  const ok = navigator.vibrate(pattern);
+  return ok ? {ok:true} : {ok:false, msg:'设备未响应震动请求'};
+}
+function initVibration(){
+  const sup = 'vibrate' in navigator;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('#vibStatus').innerHTML = sup
+    ? '<span class="ok">支持</span>' + (ios ? ' · iOS Safari 不支持震动' : ' · 可正常调用')
+    : '<span class="err">不支持</span>' + (ios ? ' · iOS Safari 不支持震动' : ' · 当前浏览器不支持');
+  const presets = [
+    ['短震', [40]], ['长震', [400]], ['双震', [80,80,80]], ['三连震', [60,60,60,60,60]], ['SOS', [100,80,100,80,100,240,240,240,80,240,80,240,240,240,100,80,100,80,100]]
+  ];
+  const box = $('#vibPresets');
+  presets.forEach(([l, pat]) => box.appendChild(btn(l, '', () => vibrate(pat))));
+  $('#vibRun').addEventListener('click', () => {
+    const raw = $('#vibPattern').value.trim();
+    if(!raw){ vibrate([200]); return; }
+    const arr = raw.split(/[\s,，]+/).map(Number).filter(n => Number.isFinite(n) && n > 0);
+    if(arr.length === 1) vibrate(arr[0]); else vibrate(arr);
+  });
+  $('#vibStop').addEventListener('click', () => { if('vibrate' in navigator) navigator.vibrate(0); });
 }
 
-function copyReport(){
- const report={
-  device:$("device").textContent,
-  os:$("os").textContent,
-  brand:$("brand").textContent,
-  model:$("model").textContent,
-  browser:$("browser").textContent,
-  resolution:$("screen").textContent,
-  viewport:$("viewport").textContent,
-  userAgent:ua,
-  language:navigator.language,
-  online:navigator.onLine
- };
-
- const text=JSON.stringify(report,null,2);
- if(navigator.clipboard && window.isSecureContext){
-  navigator.clipboard.writeText(text)
-   .then(()=> $("toolResult").textContent="✓ 报告已复制")
-   .catch(()=> $("toolResult").textContent=text);
- }else{
-  $("toolResult").textContent=text;
- }
+/* ===== 电池 ===== */
+function initBattery(){
+  const show = (b) => {
+    const lvl = Math.round(b.level*100);
+    fillGrid('batGrid', [
+      ['电量', lvl + '%', {tone: lvl<20?'warn':lvl>0?'ok':'', mono:true}],
+      ['充电中', b.charging ? '是' : '否'],
+      ['充电剩余', b.chargingTime === Infinity ? '已充满' : (isFinite(b.chargingTime) ? Math.round(b.chargingTime/60)+' 分钟' : '未知')],
+      ['放电剩余', b.dischargingTime === Infinity ? '未在放电' : (isFinite(b.dischargingTime) ? Math.round(b.dischargingTime/60)+' 分钟' : '未知')],
+    ]);
+    $('#batMeter').style.width = lvl + '%';
+    $('#batText').textContent = '当前电量 ' + lvl + '%';
+  };
+  if(navigator.getBattery){
+    navigator.getBattery().then(b => {
+      show(b);
+      const upd = () => show(b);
+      b.addEventListener('levelchange', upd);
+      b.addEventListener('chargingchange', upd);
+      b.addEventListener('chargingtimechange', upd);
+      b.addEventListener('dischargingtimechange', upd);
+    }).catch(() => {
+      fillGrid('batGrid', [['状态','不可用',{tone:'err'}]]);
+      $('#batNote').textContent = '读取失败';
+    });
+  } else {
+    fillGrid('batGrid', [['状态','不支持',{tone:'err'}]]);
+    $('#batNote').textContent = '当前浏览器不支持 Battery Status API';
+  }
 }
 
-window.addEventListener("resize",updateLive);
-window.addEventListener("online",updateNetwork);
-window.addEventListener("offline",updateNetwork);
+/* ===== 网络 ===== */
+function initNetwork(){
+  const refresh = () => {
+    const c = navigator.connection || {};
+    fillGrid('netGrid', [
+      ['有效连接类型', c.effectiveType || '未知'],
+      ['下行带宽', c.downlink ? c.downlink + ' Mbps' : '未知', {mono:true}],
+      ['往返时延 RTT', c.rtt ? c.rtt + ' ms' : '未知', {mono:true}],
+      ['省流量模式', c.saveData ? '开启' : '关闭/未知'],
+      ['连接方式', c.type === 'wifi' ? 'Wi-Fi' : c.type === 'cellular' ? '蜂窝网络' : (c.type || '未知')],
+      ['在线状态', navigator.onLine ? '在线' : '离线'],
+    ]);
+  };
+  refresh();
+  const c = navigator.connection;
+  if(c) c.addEventListener('change', refresh);
+  window.addEventListener('online', refresh);
+  window.addEventListener('offline', refresh);
 
-setInterval(()=>{
- $("runtime").textContent=
-  Math.floor((Date.now()-startTime)/1000)+"秒";
-},1000);
+  $('#pingBtn').addEventListener('click', async () => {
+    const out = $('#pingResult');
+    out.textContent = '测试中…';
+    const btn = $('#pingBtn'); btn.disabled = true;
+    const targets = ['https://www.google.com/generate_204','https://www.cloudflare.com/cdn-cgi/trace'];
+    let best = null;
+    for(const url of targets){
+      try{
+        const ctl = new AbortController();
+        const to = setTimeout(() => ctl.abort(), 8000);
+        const t0 = performance.now();
+        await fetch(url, {mode:'no-cors', cache:'no-store', signal:ctl.signal});
+        const dt = Math.round(performance.now()-t0);
+        clearTimeout(to);
+        if(best === null || dt < best) best = dt;
+      }catch(e){}
+    }
+    if(best !== null) out.innerHTML = '<span class="ok">参考延迟约 ' + best + ' ms</span>（发起请求至响应）';
+    else out.innerHTML = '<span class="err">探测失败</span>，可能被网络策略或广告拦截插件阻断';
+    btn.disabled = false;
+  });
+}
 
-refreshInfo();
-visitStats();
+/* ===== 内存 ===== */
+function initMemory(){
+  const pm = performance.memory;
+  const mem = navigator.deviceMemory;
+  fillGrid('memGrid', [
+    ['设备内存', mem ? mem + ' GB' : '不可用', {mono:true}],
+    ['JS 已用堆', pm ? fmtBytes(pm.usedJSHeapSize) : '不可用', {mono:true}],
+    ['JS 堆上限', pm ? fmtBytes(pm.jsHeapSizeLimit) : '不可用', {mono:true}],
+    ['JS 总堆', pm ? fmtBytes(pm.totalJSHeapSize) : '不可用', {mono:true}],
+  ]);
+  const q = $('#memQuota');
+  if(navigator.storage && navigator.storage.estimate){
+    $('#memQuotaNote').textContent = '由浏览器估算';
+    navigator.storage.estimate().then(est => {
+      fillGrid('memQuota', [
+        ['已用', fmtBytes(est.usage), {mono:true}],
+        ['配额', fmtBytes(est.quota), {mono:true}],
+        ['使用比例', est.quota ? (est.usage/est.quota*100).toFixed(2) + '%' : '未知', {mono:true}],
+        ['持久化', '未知'],
+      ]);
+      if(navigator.storage.persisted){
+        navigator.storage.persisted().then(p => {
+          fillGrid('memQuota', [
+            ['已用', fmtBytes(est.usage), {mono:true}],
+            ['配额', fmtBytes(est.quota), {mono:true}],
+            ['使用比例', est.quota ? (est.usage/est.quota*100).toFixed(2) + '%' : '未知', {mono:true}],
+            ['持久化', p ? '是' : '否'],
+          ]);
+        });
+      }
+    }).catch(() => {
+      fillGrid('memQuota', [['状态','读取失败',{tone:'err'}]]);
+    });
+  } else {
+    fillGrid('memQuota', [['状态','不支持 Storage Estimation',{tone:'err'}]]);
+  }
+}
+
+/* ===== 传感器 ===== */
+function initSensors(){
+  const defs = [
+    ['accel','线性加速度','LinearAccelerationSensor','m/s²'],
+    ['gyro','陀螺仪','Gyroscope','rad/s'],
+    ['orient','绝对方向','AbsoluteOrientationSensor','°'],
+    ['light','环境光','AmbientLightSensor','lux'],
+    ['mag','磁力计','Magnetometer','µT'],
+  ];
+  const g = $('#senGrid');
+  defs.forEach(([id, name, cls, unit]) => {
+    const supported = cls in window;
+    const item = stat(name, supported ? '支持' : '不支持', supported?{tone:'ok'}:{tone:'err'});
+    g.appendChild(item);
+    const b = btn(supported ? '开始读取' : '—', '', () => startSensor(id, name, cls, unit));
+    b.style.width = '100%';
+    b.disabled = !supported;
+    item.appendChild(b);
+  });
+}
+let activeSensor = null;
+function startSensor(id, name, cls, unit){
+  stopSensor();
+  const C = window[cls];
+  let sensor;
+  try{
+    sensor = new C({frequency: 20});
+  }catch(e){
+    toast('无法创建传感器：' + e.message);
+    return;
+  }
+  const wrap = $('#senLiveWrap'); wrap.hidden = false;
+  $('#senLiveTitle').textContent = name;
+  $('#senLiveNote').textContent = '单位：' + unit + ' · 频率 20 Hz';
+  const live = $('#senLive'); live.innerHTML = '';
+  const keys = ['x','y','z'].map(k => stat(k, '—', {mono:true}));
+  keys.forEach(k => live.appendChild(k));
+  sensor.addEventListener('reading', () => {
+    const v = [sensor.x, sensor.y, sensor.z];
+    keys.forEach((el, i) => el.querySelector('.stat-value').textContent = v[i] != null ? v[i].toFixed(3) : '—');
+  });
+  sensor.addEventListener('error', (e) => {
+    toast('传感器错误：' + (e.error && e.error.message || '未知'));
+    stopSensor();
+  });
+  sensor.start();
+  activeSensor = sensor;
+}
+function stopSensor(){
+  if(activeSensor){
+    try{ activeSensor.stop(); }catch(e){}
+    activeSensor = null;
+  }
+  const wrap = $('#senLiveWrap');
+  if(wrap) wrap.hidden = true;
+}
+
+/* ===== 硬件 ===== */
+function initHardware(){
+  /* 定位 */
+  $('#geoBtn').addEventListener('click', () => {
+    const out = $('#geoResult');
+    if(!('geolocation' in navigator)){ out.innerHTML = '<span class="err">不支持定位</span>'; return; }
+    out.textContent = '获取中…';
+    navigator.geolocation.getCurrentPosition(
+      p => out.innerHTML = '<span class="ok">已获取</span>：纬度 ' + p.coords.latitude.toFixed(5) + '，经度 ' + p.coords.longitude.toFixed(5) + '，精度 ±' + Math.round(p.coords.accuracy) + ' m',
+      e => out.innerHTML = '<span class="warn">未授权或失败</span>：' + (e.code === 1 ? '用户拒绝授权' : e.code === 2 ? '位置不可用' : '超时'),
+      {enableHighAccuracy:true, timeout:12000, maximumAge:30000}
+    );
+  });
+
+  /* 剪贴板 */
+  $('#clipWrite').addEventListener('click', async () => {
+    const out = $('#clipResult');
+    try{
+      await navigator.clipboard.writeText('设备实验室测试 ' + new Date().toLocaleTimeString());
+      out.innerHTML = '<span class="ok">已写入测试文本</span>';
+    }catch(e){ out.innerHTML = '<span class="err">写入失败</span>：需要 HTTPS 且授权'; }
+  });
+  $('#clipRead').addEventListener('click', async () => {
+    const out = $('#clipResult');
+    try{
+      const t = await navigator.clipboard.readText();
+      out.innerHTML = '<span class="ok">读取成功</span>：' + (t.length > 60 ? t.slice(0,60)+'…' : t);
+    }catch(e){ out.innerHTML = '<span class="err">读取失败</span>：未授权或无内容'; }
+  });
+
+  /* 摄像头 */
+  const camPreview = $('#camPreview');
+  let camStream = null;
+  const stopCam = () => {
+    if(camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    camPreview.style.display = 'none';
+    camPreview.srcObject = null;
+    $('#camStop').disabled = true;
+  };
+  $('#camStop').addEventListener('click', stopCam);
+  $('#camList').addEventListener('click', async () => {
+    const out = $('#camListOut'); out.innerHTML = '';
+    if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices){
+      out.appendChild(span('不支持设备枚举')); return;
+    }
+    try{
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      devices.forEach(d => {
+        const r = document.createElement('div'); r.className = 'row';
+        const k = document.createElement('span'); k.className = 'k'; k.textContent = d.kind;
+        const v = document.createElement('span'); v.className = 'v'; v.textContent = d.label || '（未授权，仅显示类型）';
+        r.append(k, v); out.appendChild(r);
+      });
+    }catch(e){
+      const r = document.createElement('div');
+      const v = document.createElement('span'); v.textContent = '枚举失败：' + e.message;
+      r.appendChild(v); out.appendChild(r);
+    }
+  });
+  $('#camTest').addEventListener('click', async () => {
+    const out = $('#camListOut'); out.innerHTML = '';
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}, facingMode:'user'}, audio:false});
+      camPreview.srcObject = camStream;
+      camPreview.style.display = 'block';
+      $('#camStop').disabled = false;
+      out.appendChild(span('摄像头已开启，点击「停止」关闭'));
+    }catch(e){
+      out.appendChild(span('无法访问摄像头：' + (e.name === 'NotAllowedError' ? '用户拒绝授权' : e.message)));
+    }
+  });
+
+  /* 通知 */
+  const notifRefresh = () => {
+    const out = $('#notifResult');
+    if(!('Notification' in window)){ out.innerHTML = '<span class="err">不支持通知</span>'; return; }
+    const p = Notification.permission;
+    out.innerHTML = p === 'granted' ? '<span class="ok">已授权</span>' : p === 'denied' ? '<span class="err">已拒绝</span>' : '未授权';
+  };
+  notifRefresh();
+  $('#notifAsk').addEventListener('click', async () => {
+    if(!('Notification' in window)) return;
+    try{
+      const p = await Notification.requestPermission();
+      notifRefresh();
+      if(p === 'granted') toast('已授权通知');
+    }catch(e){ toast('请求失败'); }
+  });
+  $('#notifSend').addEventListener('click', () => {
+    if(!('Notification' in window)){ toast('不支持通知'); return; }
+    if(Notification.permission !== 'granted'){ toast('请先请求权限'); return; }
+    const n = new Notification('设备实验室', {body:'这是一条测试通知。', tag:'dl-test'});
+    toast('已发送测试通知');
+  });
+
+  /* 全屏 */
+  $('#fsBtn').addEventListener('click', async () => {
+    const out = $('#fsResult');
+    try{
+      if(document.fullscreenElement){
+        await document.exitFullscreen();
+        out.innerHTML = '<span class="ok">已退出全屏</span>';
+        $('#fsBtn').querySelector('span').textContent = '进入全屏';
+      }else{
+        await document.documentElement.requestFullscreen();
+        out.innerHTML = '<span class="ok">已进入全屏</span>';
+        $('#fsBtn').querySelector('span').textContent = '退出全屏';
+      }
+    }catch(e){ out.innerHTML = '<span class="err">全屏失败</span>'; }
+  });
+
+  /* 图形与音频 */
+  let glInfo = {vendor:'未知', renderer:'未知', version:'未知'};
+  try{
+    const cv = document.createElement('canvas');
+    const gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+    if(gl){
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext){ glInfo.vendor = gl.getParameter(ext.UNMASKED_VENDOR_WEBGL); glInfo.renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL); }
+      glInfo.version = gl.getParameter(gl.VERSION);
+    }
+  }catch(e){}
+  let acInfo = {sr:'不可用', latency:'—'};
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC();
+    acInfo.sr = ac.sampleRate + ' Hz';
+    acInfo.latency = Math.round(ac.outputLatency*1000) + ' ms';
+    ac.close();
+  }catch(e){}
+  fillGrid('hwMedia', [
+    ['WebGL 版本', glInfo.version, {small:true, mono:true}],
+    ['GPU 厂商', glInfo.vendor, {small:true}],
+    ['GPU 渲染器', glInfo.renderer, {small:true}],
+    ['音频采样率', acInfo.sr, {mono:true}],
+    ['音频输出延迟', acInfo.latency, {mono:true}],
+  ]);
+
+  /* 可选接口 */
+  const apis = [
+    ['Web Bluetooth','bluetooth'],['Web USB','usb'],['Web Serial','serial'],
+    ['Web NFC','nfc'],['Web HID','hid'],['屏幕唤醒锁','wakeLock'],
+    ['WebXR','xr'],['本地文件系统','showDirectoryPicker']
+  ];
+  fillGrid('hwApi', apis.map(([l, k]) => [l, k in navigator ? (k==='showDirectoryPicker' ? '支持' : '支持') : '不支持', {tone:(k in navigator)?'ok':'err'}]));
+
+  /* 手柄 */
+  $('#padBtn').addEventListener('click', () => {
+    const out = $('#padResult');
+    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+    if(!pads.length) out.innerHTML = '未检测到已连接的手柄（按下手柄按键后再试）';
+    else out.innerHTML = '<span class="ok">检测到 ' + pads.length + ' 个手柄</span>：' + pads.map(p => p.id).join('；');
+  });
+}
+function span(text){
+  const s = document.createElement('span');
+  s.textContent = text;
+  return s;
+}
+
+/* ===== 存储 ===== */
+function initStorage(){
+  let ls = '可用';
+  let lsDetail = '';
+  try{
+    const k = '__dl_test__';
+    const t0 = performance.now();
+    localStorage.setItem(k, 'x'.repeat(1000));
+    const r = localStorage.getItem(k);
+    const dt = (performance.now()-t0).toFixed(1);
+    localStorage.removeItem(k);
+    lsDetail = r ? ('读写正常 · ' + dt + ' ms') : '写入异常';
+  }catch(e){ ls = '不可用'; lsDetail = '被禁用或无痕模式'; }
+  let ss = '可用', ssDetail = '';
+  try{
+    const k = '__dl_test__';
+    sessionStorage.setItem(k, '1');
+    sessionStorage.getItem(k);
+    sessionStorage.removeItem(k);
+    ssDetail = '读写正常';
+  }catch(e){ ss = '不可用'; ssDetail = '被禁用或无痕模式'; }
+  let ck = '可用', ckDetail = '';
+  try{
+    document.cookie = '__dl_test__=1; path=/; max-age=60';
+    ckDetail = document.cookie.indexOf('__dl_test__') >= 0 ? '读写正常' : '写入异常';
+    document.cookie = '__dl_test__=; path=/; max-age=0';
+  }catch(e){ ck = '不可用'; ckDetail = '被禁用'; }
+
+  fillGrid('stGrid', [
+    ['localStorage', ls, {tone:ls==='可用'?'ok':'err'}],
+    ['读写结果', lsDetail, {small:true}],
+    ['sessionStorage', ss, {tone:ss==='可用'?'ok':'err'}],
+    ['读写结果', ssDetail, {small:true}],
+    ['Cookie', ck, {tone:ck==='可用'?'ok':'err'}],
+    ['读写结果', ckDetail, {small:true}],
+  ]);
+
+  if(navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(est => {
+      fillGrid('stQuota', [
+        ['已用空间', fmtBytes(est.usage), {mono:true}],
+        ['配额空间', fmtBytes(est.quota), {mono:true}],
+        ['使用比例', est.quota ? (est.usage/est.quota*100).toFixed(2) + '%' : '未知', {mono:true}],
+      ]);
+    }).catch(() => fillGrid('stQuota', [['状态','读取失败',{tone:'err'}]]));
+  } else {
+    fillGrid('stQuota', [['状态','不支持',{tone:'err'}]]);
+  }
+
+  $('#idbBtn').addEventListener('click', () => {
+    const out = $('#idbResult'); out.textContent = '测试中…';
+    const req = indexedDB.open('__dl_test__', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onerror = () => out.innerHTML = '<span class="err">打开失败</span>：' + req.error.name;
+    req.onsuccess = () => {
+      const db = req.result;
+      try{
+        const tx = db.transaction('kv','readwrite');
+        const store = tx.objectStore('kv');
+        store.put('value', 'key');
+        tx.oncomplete = () => {
+          const t2 = db.transaction('kv','readonly');
+          const g = t2.objectStore('kv').get('key');
+          g.onsuccess = () => {
+            out.innerHTML = '<span class="ok">读写正常</span>' + (g.result === 'value' ? '' : '（值不一致）');
+            db.close();
+            indexedDB.deleteDatabase('__dl_test__');
+          };
+        };
+      }catch(e){
+        out.innerHTML = '<span class="err">读写失败</span>';
+        db.close();
+      }
+    };
+  });
+}
+
+/* ===== 性能 ===== */
+function initBenchmark(){
+  $('#bmBtn').addEventListener('click', async () => {
+    const btn = $('#bmBtn'); const st = $('#bmStatus');
+    btn.disabled = true; st.textContent = '测试中…';
+    fillGrid('bmGrid', [
+      ['整数运算','—',{mono:true}],['浮点运算','—',{mono:true}],['内存写入','—',{mono:true}],['JSON 序列化','—',{mono:true}]
+    ]);
+    const grid = $('#bmGrid');
+    const setCell = (i, v) => { const el = grid.children[i].querySelector('.stat-value'); if(el) el.textContent = v; };
+
+    const intOps = await new Promise(res => {
+      let ops = 0, x = 123456789; const t0 = performance.now();
+      const step = () => {
+        const until = performance.now() + 50;
+        while(performance.now() < until){
+          for(let i=0;i<500;i++){ x ^= x<<13; x ^= x>>>17; x ^= x<<5; }
+          ops += 500;
+        }
+        if(performance.now()-t0 < 600) setTimeout(step, 0);
+        else res(ops / ((performance.now()-t0)/1000));
+      };
+      step();
+    });
+    setCell(0, Math.round(intOps).toLocaleString('en-US') + ' ops/s');
+
+    const floatOps = await new Promise(res => {
+      let ops = 0, y = 0.1234567; const t0 = performance.now();
+      const step = () => {
+        const until = performance.now() + 50;
+        while(performance.now() < until){
+          for(let i=0;i<400;i++){ y = Math.sin(y) * 1.0000001 + 0.5; }
+          ops += 400;
+        }
+        if(performance.now()-t0 < 600) setTimeout(step, 0);
+        else res(ops / ((performance.now()-t0)/1000));
+      };
+      step();
+    });
+    setCell(1, Math.round(floatOps).toLocaleString('en-US') + ' ops/s');
+
+    await new Promise(r => setTimeout(r, 50));
+    const N = 8 * 1024 * 1024;
+    let t0 = performance.now();
+    const arr = new Float64Array(N);
+    for(let i=0;i<N;i++) arr[i] = i * 0.5;
+    const writeMs = performance.now() - t0;
+    setCell(2, (N * 8 / (writeMs/1000) / 1048576).toFixed(1) + ' MB/s');
+
+    t0 = performance.now();
+    const obj = {a:1,b:[1,2,3],c:{d:'x'.repeat(100),e:Math.random()}};
+    let s; for(let i=0;i<20000;i++) s = JSON.stringify(obj);
+    const jsonMs = performance.now() - t0;
+    setCell(3, Math.round(20000/(jsonMs/1000)).toLocaleString('en-US') + ' ops/s');
+
+    st.innerHTML = '<span class="ok">完成</span> · 结果与设备负载相关';
+    btn.disabled = false;
+  });
+}
+
+/* ===== 输入 ===== */
+function initInput(){
+  const keyGrid = $('#keyGrid');
+  const setKey = (k, v) => {
+    if(keyGrid.childElementCount === 0 || keyGrid.childElementCount >= 8){
+      fillGrid('keyGrid', []);
+    }
+    keyGrid.appendChild(stat(k, v, {mono:true}));
+    while(keyGrid.childElementCount > 8) keyGrid.removeChild(keyGrid.firstChild);
+  };
+  const mods = (e) => ['Alt','Ctrl','Meta','Shift'].filter(m => e[m.toLowerCase()+'Key']).join('+');
+  window.addEventListener('keydown', e => {
+    const m = mods(e);
+    setKey('按键', (m?m+'+':'') + (e.key || '—'));
+    setKey('代码', e.code || '—');
+    setKey('位置', e.location === 0 ? '标准' : e.location === 1 ? '左侧' : e.location === 2 ? '右侧' : e.location === 3 ? '数字键盘' : '—');
+  });
+
+  const pad = $('#pad');
+  const touchGrid = $('#touchGrid');
+  const pointers = new Map();
+  const renderPointers = () => {
+    const items = [];
+    pointers.forEach((p, id) => {
+      items.push(['触点 ' + id, 'x ' + Math.round(p.x) + ' · y ' + Math.round(p.y), {mono:true}]);
+      items.push(['压力', p.pressure != null ? p.pressure.toFixed(2) : '—', {mono:true}]);
+      items.push(['类型', p.type, {mono:true}]);
+    });
+    if(items.length) fillGrid('touchGrid', items.slice(0, 12));
+    else fillGrid('touchGrid', [['状态','无活动触点',{small:true}]]);
+    $$('.pdot', pad).forEach(d => d.remove());
+    pointers.forEach((p) => {
+      const d = document.createElement('span');
+      d.className = 'pdot';
+      d.style.left = p.x + 'px';
+      d.style.top = p.y + 'px';
+      pad.appendChild(d);
+    });
+    pad.querySelector('.pad-hint').style.display = pointers.size ? 'none' : '';
+  };
+  renderPointers();
+  pad.addEventListener('pointerdown', e => {
+    pad.setPointerCapture && pad.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.offsetX, y:e.offsetY, pressure:e.pressure, type:e.pointerType});
+    renderPointers();
+  });
+  pad.addEventListener('pointermove', e => {
+    if(!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, {x:e.offsetX, y:e.offsetY, pressure:e.pressure, type:e.pointerType});
+    renderPointers();
+  });
+  const release = e => { pointers.delete(e.pointerId); renderPointers(); };
+  pad.addEventListener('pointerup', release);
+  pad.addEventListener('pointercancel', release);
+}
+
+/* ===== Toast ===== */
+let toastTimer = null;
+function toast(msg){
+  let t = $('#toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:opacity .2s;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+}
+
+/* ===== 初始化 ===== */
+const initViews = {
+  overview: initOverview,
+  display: initDisplay,
+  vibration: initVibration,
+  battery: initBattery,
+  network: initNetwork,
+  memory: initMemory,
+  sensors: initSensors,
+  hardware: initHardware,
+  storage: initStorage,
+  benchmark: initBenchmark,
+  input: initInput,
+};
+$('#senStop').addEventListener('click', stopSensor);
+route();
+</script>
+<script>
+/* ===== 网站累积访问量（全站计数，Abacus） ===== */
+(function(){
+  if (window.__siteVisitsHit) return;
+  window.__siteVisitsHit = true;
+  var el = document.getElementById('siteVisits');
+  if (!el) return;
+  fetch('https://abacus.jasoncameron.dev/hit/hun866866awe-github-io/visits', {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){
+      var v = d && typeof d.value === 'number' ? d.value : null;
+      el.textContent = v === null ? '--' : v.toLocaleString('zh-CN');
+    })
+    .catch(function(){ el.textContent = '--'; });
+})();
 </script>
 </body>
 </html>
