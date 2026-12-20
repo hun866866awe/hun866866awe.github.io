@@ -458,7 +458,7 @@
 </main>
 
 <footer>
-  <p>本站会记录访客的设备型号、操作系统、浏览器、屏幕大小和访问时间，用于访问统计；不记录定位。其他检测均在浏览器本地完成。</p>
+  <p>所有检测均在浏览器本地完成，不上传、不存储任何数据。部分能力受浏览器或系统安全策略限制，缺失属于正常现象。</p>
 </footer>
 
 <script>
@@ -1280,22 +1280,6 @@ const initViews = {
 };
 $('#senStop').addEventListener('click', stopSensor);
 route();
-</script>
-<script>
-/* ===== 网站累积访问量（访客设备统计） ===== */
-(function(){
-  if (window.__siteVisitsHit) return;
-  window.__siteVisitsHit = true;
-  var el = document.getElementById('siteVisits');
-  if (!el) return;
-  fetch('https://visitor-devices.hun866866.workers.dev/visit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:navigator.platform||'未知设备',os:'',browser:navigator.userAgent.slice(0,80),screen:screen.width+'x'+screen.height}),cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(d){
-      /* worker best-effort, do not overwrite display */
-      /* total shown by show() */
-    })
-    .catch(function(){});
-})();
 </script>
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></body>
 </html>
