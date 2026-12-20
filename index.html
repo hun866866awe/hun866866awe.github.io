@@ -458,7 +458,7 @@
 </main>
 
 <footer>
-  <p>所有检测均在浏览器本地完成，不上传、不存储任何数据。部分能力受浏览器或系统安全策略限制，缺失属于正常现象。</p>
+  <p>本站会记录访客的设备型号、操作系统、浏览器、屏幕大小和访问时间，用于访问统计；不记录定位。其他检测均在浏览器本地完成。</p>
 </footer>
 
 <script>
@@ -1282,16 +1282,16 @@ $('#senStop').addEventListener('click', stopSensor);
 route();
 </script>
 <script>
-/* ===== 网站累积访问量（全站计数，Abacus） ===== */
+/* ===== 网站累积访问量（访客设备统计） ===== */
 (function(){
   if (window.__siteVisitsHit) return;
   window.__siteVisitsHit = true;
-  var el = document.getElementById('siteVisits');
+  var el = document.getElementById('siteVisits'); var p = (typeof parseUA === 'function') ? parseUA() : {}; var guessed = (typeof guessModelFromScreen === 'function') ? guessModelFromScreen(screen.width, screen.height, window.devicePixelRatio || 1) : ''; var model = (p.model && p.model !== '未知') ? p.model : (guessed || p.model || '未知');
   if (!el) return;
-  fetch('https://abacus.jasoncameron.dev/hit/hun866866awe-github-io/visits', {cache:'no-store'})
+  fetch('https://visitor-devices.hun866866.workers.dev/visit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:model,os:[p.os,p.osVer].filter(Boolean).join(' ')||'未知',browser:[p.browser,p.browserVer||p.browserVersion].filter(Boolean).join(' ')||'未知',screen:screen.width+'x'+screen.height,screenWidth:screen.width,screenHeight:screen.height,devicePixelRatio:window.devicePixelRatio||1,time:new Date().toISOString()}),cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(d){
-      var v = d && typeof d.value === 'number' ? d.value : null;
+      var v = d && typeof d.total === 'number' ? d.total : (d && typeof d.count === 'number' ? d.count : (d && typeof d.value === 'number' ? d.value : null));
       el.textContent = v === null ? '--' : v.toLocaleString('zh-CN');
     })
     .catch(function(){ el.textContent = '--'; });
