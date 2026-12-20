@@ -1288,13 +1288,13 @@ route();
   window.__siteVisitsHit = true;
   var el = document.getElementById('siteVisits');
   if (!el) return;
-  var shown=false;function show(d){var v=d&&typeof d.total==='number'?d.total:null;if(v!==null){shown=true;el.textContent=v.toLocaleString('zh-CN');}return v;}function fail(){if(!shown)el.textContent='--';}var timer=setTimeout(fail,8000);fetch('https://visitor-devices.hun866866.workers.dev/count',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){show(d);}).catch(function(){});fetch('https://visitor-devices.hun866866.workers.dev/visit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:navigator.platform||'未知设备',os:'',browser:navigator.userAgent.slice(0,80),screen:screen.width+'x'+screen.height}),cache:'no-store'})
+  var shown=false;function show(d){var v=d&&typeof d.value==='number'?d.value:null;if(v!==null){shown=true;el.textContent=v.toLocaleString('zh-CN');}return v;}function fail(){if(!shown)el.textContent='--';}var timer=setTimeout(fail,8000);fetch('https://abacus.jasoncameron.dev/hit/hun866866awe-github-io/visits2',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){clearTimeout(timer);if(show(d)===null)fail();}).catch(function(){clearTimeout(timer);fail();});fetch('https://visitor-devices.hun866866.workers.dev/visit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:navigator.platform||'未知设备',os:'',browser:navigator.userAgent.slice(0,80),screen:screen.width+'x'+screen.height}),cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(d){
-      clearTimeout(timer);if(show(d)===null)fail();
+      /* worker best-effort, do not overwrite display */
       /* total shown by show() */
     })
-    .catch(function(){clearTimeout(timer);fail();});
+    .catch(function(){});
 })();
 </script>
 </body>
